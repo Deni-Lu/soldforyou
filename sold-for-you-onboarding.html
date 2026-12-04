@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sold For You: We sell. You get paid.</title>
+<style>
+:root{--ink:#12263A;--muted:#52606D;--paper:#F6F8F7;--card:#FFFFFF;--line:#D3DCD8;--accent:#1B6F5F;--accent-ink:#FFFFFF;--err:#A12B2B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8EEF2;--muted:#9AA8B3;--paper:#0F1A22;--card:#16252F;--line:#2B3D49;--accent:#3FB59C;--accent-ink:#06201A;--err:#F08A8A;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#E8EEF2;--muted:#9AA8B3;--paper:#0F1A22;--card:#16252F;--line:#2B3D49;--accent:#3FB59C;--accent-ink:#06201A;--err:#F08A8A;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+.brand{font:600 1.05rem/1 Georgia,"Iowan Old Style",serif;color:var(--accent)}
+h1{font:600 2.4rem/1.1 Georgia,"Iowan Old Style",serif;margin:1rem 0 .7rem}
+.lead{color:var(--muted);margin:0 0 1.75rem;font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem}
+label{display:block;font-weight:600;font-size:.95rem;margin:0 0 .3rem}
+.field{margin-bottom:1.1rem}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;min-height:2.9rem}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+button{width:100%;font:600 1.05rem/1 system-ui,sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:1rem;min-height:3.1rem;cursor:pointer;margin-top:.4rem}
+button:hover{filter:brightness(1.07)}
+#msg{color:var(--err);font-size:.9rem;min-height:1.3em;margin:.7rem 0 0}
+#sorry{display:none;border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:1.1rem}
+#sorry strong{display:block;margin-bottom:.2rem}
+.note{font-size:.85rem;color:var(--muted);margin:1.2rem 0 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Sold For You</div>
+  <h1>We sell it. You get paid.</h1>
+  <p class="lead">Got something valuable you don’t have time to sell? Leave the listing, the messages and the buyers to us. Share a few details and we’ll take it from there on WhatsApp.</p>
+  <div class="card">
+    <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email"></div>
+    <div class="field"><label for="country">Where are you based?</label>
+      <select id="country"><option value="">Select</option><option value="uk">United Kingdom</option><option value="other">Outside the UK</option></select></div>
+    <div id="sorry" role="status"><strong>We’re UK-only for now.</strong>Sold For You currently collects and sells items within the UK. Thank you for your interest.</div>
+    <div id="rest">
+      <div class="field"><label for="loc">Your location</label><input id="loc" autocomplete="address-level2" placeholder="Town or postcode"></div>
+      <div class="field"><label for="date">Preferred collection date</label><input id="date" type="date"><p class="hint">We’ll confirm the exact arrangements with you on WhatsApp.</p></div>
+      <button id="go" type="button">Start selling</button>
+      <p id="msg" role="alert"></p>
+    </div>
+  </div>
+  <p class="note">We use your details only to arrange and carry out your sale, and never share them without your permission.</p>
+</main>
+<a id="wa" target="_blank" rel="noopener" hidden></a>
+<script>
+// Replace with your WhatsApp number: country code + number, digits only (e.g. 233540629231)
+var WHATSAPP_NUMBER = "233540629231";
+var $ = function(id){return document.getElementById(id)};
+var t=new Date();t.setDate(t.getDate()+1);$("date").min=t.toISOString().slice(0,10);
+$("country").addEventListener("change",function(){
+  var out=this.value==="other";
+  $("sorry").style.display=out?"block":"none";
+  $("rest").style.display=out?"none":"block";
+});
+$("go").addEventListener("click",function(){
+  var name=$("name").value.trim(),email=$("email").value.trim(),loc=$("loc").value.trim(),date=$("date").value,msg=$("msg");
+  msg.textContent="";
+  if($("country").value!=="uk"){msg.textContent="Please confirm that you are based in the United Kingdom.";return}
+  if(!name||!email||!loc||!date){msg.textContent="Please complete every field so we can reach you.";return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="Please check your email address.";return}
+  if(!/^\d{8,15}$/.test(WHATSAPP_NUMBER)){msg.textContent="WhatsApp number not set yet. Replace WHATSAPP_NUMBER in the page code.";return}
+  var text="Hello Sold For You, I’d like to get started.\n\nName: "+name+"\nEmail: "+email+"\nLocation: "+loc+" (UK)\nPreferred collection date: "+date+"\n\nI’d like to sell: ";
+  var a=$("wa");a.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(text);a.click();
+});
+</script>
+</body>
+</html>
